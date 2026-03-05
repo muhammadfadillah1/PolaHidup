@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FitLife PRO Premium</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body { 
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%); 
+            color: white; 
+            min-height: 100vh;
+            overflow-x: hidden;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .glass { 
+            background: rgba(30, 41, 59, 0.85); 
+            backdrop-filter: blur(20px); 
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        .gradient { background: linear-gradient(135deg, #10B981 0%, #059669 100%); }
+        .gradient-blue { background: linear-gradient(135deg, #3B82F6, #2563EB); }
+        .gradient-cyan { background: linear-gradient(135deg, #06B6D4, #0891B2); }
+        .gradient-red { background: linear-gradient(135deg, #EF4444, #DC2626); }
+        .gradient-purple { background: linear-gradient(135deg, #8B5CF6, #7C3AED); }
+        .gradient-orange { background: linear-gradient(135deg, #F59E0B, #D97706); }
+
+        .hidden { display: none !important; }
+        
+        .tab-active { 
+            background: rgba(16, 185, 129, 0.25); 
+            border-bottom: 3px solid #10B981;
+            color: #10B981;
+        }
+
+        button { 
+            cursor: pointer; 
+            transition: all 0.2s;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button:active { transform: scale(0.95); }
+
+        input, select, textarea { 
+            background: rgba(15, 23, 42, 0.8); 
+            border: 1px solid rgba(255,255,255,0.2); 
+            color: white; 
+            border-radius: 12px; 
+            padding: 12px 16px;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        input:focus, select:focus, textarea:focus { 
+            outline: none; 
+            border-color: #10B981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+        }
+
+        .progress-bar { transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        .alert { animation: slideIn 0.3s ease-out; }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .stat-card { transition: all 0.3s; }
+        .stat-card:active { transform: scale(0.95); }
+
+        .floating { animation: floating 3s ease-in-out infinite; }
+        @keyframes floating {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .workout-card {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        #toast { 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        /* Fix scrolling */
+        main {
+            padding-bottom: 120px;
+            overflow-y: auto;
+            min-height: calc(100vh - 200px);
+        }
+
+        section {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="glass m-4 mt-4 p-4 flex justify-between items-center sticky top-0 z-50">
+        <div class="flex items-center space-x-3">
+            <div class="w-12 h-12 gradient rounded-2xl flex items-center justify-center text-2xl floating">💪</div>
+            <div>
+                <h1 class="text-2xl font-bold text-emerald-400">FitLife PRO</h1>
+                <p class="text-xs text-gray-400" id="current-date">Loading...</p>
+            </div>
+        </div>
+        <button onclick="showTab('settings')" class="w-12 h-12 gradient-purple rounded-2xl flex items-center justify-center text-xl">⚙️</button>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="glass mx-4 mb-4 p-2 sticky top-[88px] z-40">
+        <div class="flex space-x-2 overflow-x-auto">
+            <button id="tab-dashboard" class="tab-btn tab-active flex-1 px-4 py-3 rounded-xl font-semibold text-sm whitespace-nowrap" onclick="showTab('dashboard')">📊 Dashboard</button>
+            <button id="tab-workout" class="tab-btn flex-1 px-4 py-3 rounded-xl font-semibold text-sm whitespace-nowrap" onclick="showTab('workout')">🏋️ Workout</button>
+            <button id="tab-nutrition" class="tab-btn flex-1 px-4 py-3 rounded-xl font-semibold text-sm whitespace-nowrap" onclick="showTab('nutrition')">🍎 Nutrisi</button>
+            <button id="tab-health" class="tab-btn flex-1 px-4 py-3 rounded-xl font-semibold text-sm whitespace-nowrap" onclick="showTab('health')">❤️ Health</button>
+            <button id="tab-history" class="tab-btn flex-1 px-4 py-3 rounded-xl font-semibold text-sm whitespace-nowrap" onclick="showTab('history')">📅 History</button>
+        </div>
+    </nav>
+
+    <!-- Main Content - SCROLLABLE -->
+    <main class="px-4 space-y-4">
+        
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="space-y-4">
+            <!-- Smart Alerts -->
+            <div id="alerts-container" class="space-y-2"></div>
+
+            <!-- Daily Stats -->
+            <div class="grid grid-cols-2 gap-3">
+                <div class="glass p-5 text-center stat-card rounded-2xl" onclick="showTab('workout')">
+                    <div class="text-4xl mb-2">🏋️</div>
+                    <p id="dash-workout" class="text-2xl font-bold text-purple-400">0</p>
+                    <p class="text-xs text-gray-400 mt-1">Workout</p>
+                </div>
+                <div class="glass p-5 text-center stat-card rounded-2xl" onclick="showTab('nutrition')">
+                    <div class="text-4xl mb-2">👟</div>
+                    <p id="dash-steps" class="text-2xl font-bold text-blue-400">0</p>
+                    <p class="text-xs text-gray-400 mt-1">Langkah</p>
+                </div>
+                <div class="glass p-5 text-center stat-card rounded-2xl" onclick="showTab('nutrition')">
+                    <div class="text-4xl mb-2">💧</div>
+                    <p id="dash-water" class="text-2xl font-bold text-cyan-400">0ml</p>
+                    <p class="text-xs text-gray-400 mt-1">Air</p>
+                </div>
+                <div class="glass p-5 text-center stat-card rounded-2xl" onclick="showTab('nutrition')">
+                    <div class="text-4xl mb-2">🍬</div>
+                    <p id="dash-sugar" class="text-2xl font-bold text-red-400">0g</p>
+                    <p class="text-xs text-gray-400 mt-1">Gula</p>
+                </div>
+                <div class="glass p-5 text-center stat-card rounded-2xl" onclick="showTab('health')">
+                    <div class="text-4xl mb-2">😴</div>
+                    <p id="dash-sleep" class="text-2xl font-bold text-purple-400">0h</p>
+                    <p class="text-xs text-gray-400 mt-1">Tidur</p>
+                </div>
+                <div class="glass p-5 text-center stat-card rounded-2xl" onclick="showTab('nutrition')">
+                    <div class="text-4xl mb-2">🔥</div>
+                    <p id="dash-calories" class="text-2xl font-bold text-orange-400">0</p>
+                    <p class="text-xs text-gray-400 mt-1">Kalori</p>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="glass p-5 rounded-2xl">
+                <h3 class="font-bold mb-4 text-lg">⚡ Aksi Cepat</h3>
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="addSteps(1000)" class="p-4 gradient-blue rounded-xl font-bold text-lg">👟 +1000</button>
+                    <button onclick="addWater(250)" class="p-4 gradient-cyan rounded-xl font-bold text-lg">💧 +250ml</button>
+                    <button onclick="addSugar(5)" class="p-4 gradient-red rounded-xl font-bold text-lg">🍬 +5g</button>
+                    <button onclick="showTab('workout')" class="p-4 gradient-purple rounded-xl font-bold text-lg">🏋️ Workout</button>
+                </div>
+            </div>
+
+            <!-- Progress -->
+            <div class="glass p-5 rounded-2xl">
+                <h3 class="font-bold mb-4 text-lg">📊 Progress Hari Ini</h3>
+                <div class="space-y-4">
+                    <div>
+                        <div class="flex justify-between text-sm mb-1">
+                            <span>Langkah</span>
+                            <span id="progress-steps-text">0%</span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-3">
+                            <div id="progress-steps" class="gradient-blue h-3 rounded-full progress-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-sm mb-1">
+                            <span>Air Minum</span>
+                            <span id="progress-water-text">0%</span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-3">
+                            <div id="progress-water" class="gradient-cyan h-3 rounded-full progress-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-sm mb-1">
+                            <span>Gula (Max)</span>
+                            <span id="progress-sugar-text">0%</span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-3">
+                            <div id="progress-sugar" class="gradient-red h-3 rounded-full progress-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- WORKOUT TAB -->
+        <section id="workout" class="hidden space-y-4">
+            <div class="glass p-5 rounded-2xl">
+                <h3 class="font-bold text-xl mb-4">🏋️ Workout Hari Ini</h3>
+                <div id="workout-checker" class="text-center py-6">
+                    <div class="text-6xl mb-4">❌</div>
+                    <p class="text-gray-400 mb-4">Belum workout hari ini</p>
+                    <button onclick="toggleWorkout()" class="w-full p-4 gradient rounded-xl font-bold text-lg">
+                        ✅ Saya Sudah Workout!
+                    </button>
+                </div>
+                <div id="workout-done" class="hidden text-center py-6">
+                    <div class="text-6xl mb-4">✅</div>
+                    <p class="text-emerald-400 font-bold text-lg mb-4">Workout Selesai!</p>
+                    <button onclick="toggleWorkout()" class="w-full p-4 bg-gray-700 rounded-xl font-bold">
+                        ❌ Batal
+                    </button>
+                </div>
+            </div>
+
+            <div class="glass p-5 rounded-2xl">
+                <h3 class="font-bold text-xl mb-4">📝 Log Workout</h3>
+                <div class="space-y-3">
+                    <input type="text" id="workout-name" placeholder="Nama Workout (contoh: Push Day)">
+                    <div class="grid grid-cols-2 gap-3">
+                        <input type="number" id="workout-duration" placeholder="Durasi (menit)">
+                        <input type="number" id="workout-calories" placeholder="Kalori terbakar">
+                    </div>
+                    <select id="workout-intensity">
+                        <option value="light">🟢 Ringan</option>
+                        <option value="medium" selected>🟡 Sedang</option>
+                        <option value="hard">🔴 Intens</option>
+                        <option value="extreme">⚫ Extreme</option>
+                    </select>
+                    <select id="workout-type">
+                        <option value="cardio">🏃 Cardio</option>
+                        <option value="strength">💪 Strength</option>
+                        <option value="flexibility">🧘 Flexibility</option>
+                        <option value="sports">⚽ Sports</option>
+                        <option value="mixed">🔄 Mixed</option>
+                    </select>
+                    <button onclick="addWorkoutLog()" class="w-full p-4 gradient-purple rounded-xl font-bold">
+                        ➕ Tambah Workout
+                    </button>
+                </div>
+            </div>
+
+            <div class="glass p-5 rounded-2xl">
+                <h3 class="font-bold text-xl mb-4">📜 Workout Hari Ini</h3>
+                <div id="today-workouts">
+                    <p class="text-gray-400 text-center py-4">Belum ada workout</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- NUTRITION TAB -->
+        <section id="nutrition" class="hidden space-y-4">
+            <div class="glass p-5 rounded-2xl">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="font-bold text-xl">👟 Langkah</h3>
+                    <span class="text-sm text-gray-400">Target: <span id="target-steps-display">10000</span></span>
+                </div>
+                <p class="text-4xl font-bold text-center text-blue-400 mb-3"><span id="steps-display">0</span></p>
+                <div class="w-full bg-gray-700 rounded-full h-4 mb-4">
+                    <div id="steps-bar" class="gradient-blue h-4 rounded-full progress-bar" style="width: 0%"></div>
+                </div>
+                <div class="grid grid-cols-4 gap-2">
+                    <button onclick="addSteps(500)" class="p-3 gradient-blue rounded-xl font-bold text-sm">+500</button>
+                    <button onclick="addSteps(1000)" class="p-3 gradient-blue rounded-xl font-bold text-sm">+1k</button>
+                    <button onclick="addSteps(2500)" class="p-3 gradient-blue rounded-xl font-bold text-sm">+2.5k</button>
+                    <button onclick="customAdd('steps')" class="p-3 bg-gray-700 rounded-xl font-bold text-sm">Custom</button>
+                </div>
+            </div>
+
+            <div class="glass p-5 rounded-2xl">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="font-bold text-xl">💧 Air</h3>
+                    <span class="text-sm text-gray-400">Target: <span id="target-water-display">2000</span>ml</span>
+                </div>
+                <p class="text-4xl font-bold text-center text-cyan-400 mb-3"><span id="water-display">0</span>ml</p>
+                <div class="w-full bg-gray-700 rounded-full h-4 mb-4">
+                    <div id="water-bar" class="gradient-cyan h-4 rounded-full progress-bar" style="width: 0%"></div>
+                </div>
+                <div class="grid grid-cols-4 gap-2">
+                    <button onclick="addWater(250)" class="p-3 gradient-cyan rounded-xl font-bold text-sm">250ml</button>
+                    <button onclick="addWater(500)" class="p-3 gradient-cyan rounded-xl font-bold text-sm">500ml</button>
+                    <button onclick="addWater(750)" class="p-3 gradient-cyan rounded-xl font-bold text-sm">750ml</button>
+                    <button onclick="customAdd('water')" class="p-3 bg-gray-700 rounded-xl font-bold text-sm">Custom</button>
+                </div>
+            </div>
+
+            <div class="glass p-5 rounded-2xl">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="font-bold text-xl">🍬 Gula</h3>
+                    <span class="text-sm text-gray-400">Max: 50g</span>
+                </div>
+                <p class="text-4xl font-bold text-center text-red-400 mb-3"><span id="sugar-display">0</span>g</p>
+                <div class="w-full bg-gray-700 rounded-full h-4 mb-4">
+                    <div id="sugar-bar" class="gradient-red h-4 rounded-full progress-bar" style="width: 0%"></div>
+                </div>
+                <div class="grid grid-cols-4 gap-2">
+                    <button onclick="addSugar(5)" class="p-3 gradient-red rounded-xl font-bold text-sm">+5g</button>
+                    <button onclick="addSugar(10)" class="p-3 gradient-red rounded-xl font-bold text-sm">+10g</button>
+                    <button onclick="addSugar(15)" class="p-3 gradient-red rounded-xl font-bold text-sm">+15g</button>
+                    <button onclick="customAdd('sugar')" class="p-3 bg-gray-700 rounded-xl font-bold text-sm">Custom</button>
+                </div>
+            </div>
+
+            <div class="glass p-5 rounded-2xl">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="font-bold text-xl">🔥 Kalori</h3>
+                    <span class="text-sm text-gray-400">Target: <span id="target-calories-display">2000</span></span>
+                </div>
+                <p class="text-4xl font-bold text-center text-orange-400 mb-3"><span id="calories-display">0</span></p>
+                <div class="w-full bg-gray-700 rounded-full h-4 mb-4">
+                    <div id="calories-bar" class="gradient-orange h-4 rounded-full progress-bar" style="width: 0%"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- HEALTH TAB -->
+        <section id="health" class="hidden space-y-4">
+            <div class="glass p-5 rounded-2xl">
+                <h3 class="font-bold text-xl mb-4">🧮 BMI Calculator</h3>
+                <div class="space-y-3">
+                    <input type="number" id="bmi-height" placeholder="Tinggi (cm)">
+                    <input type="number" id="bmi-weight" placeholder="Berat (kg)">
+                    <input type="number" id="bmi-age" placeholder="Usia">
+                    <select id="bmi-gender">
+                        <option value="male">👨 Laki-laki</option>
+                        <option value="female">👩 Perempuan</option>
+                    </select>
+                    <button onclick="calculateBMI()" class="w-full p-4 gradient rounded-xl font-bold">🧮 Hitung BMI</button>
+                </div>
+                
+                <div id="bmi-result" class="hidden mt-4 space-y-3">
+                    <div class="text-center p-5 bg-gray-800 rounded-xl">
+                        <p class="text-gray-400 mb-2">BMI Anda</p>
+                        <p id="bmi-value" class="text-5xl font-bold text-purple-400 mb-2">0</p>
+                        <p id="bmi-category" class="text-lg font-bold text-emerald-400">-</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="p-3 bg-gray-800 rounded-xl">
+                            <p class="text-sm text-gray-400 mb-1">Berat Ideal</p>
+                            <p id="bmi-ideal" class="text-lg font-bold text-blue-400">-</p>
+                        </div>
+                        <div class="p-3 bg-gray-800 rounded-xl">
+                            <p class="text-sm text-gray-400 mb-1">Status</p>
+                            <p id="bmi-status" class="text-lg font-bold">-</p>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-xl">
+                        <p class="text-sm text-yellow-400" id="bmi-advice">-</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="glass p-5 rounded-2xl">
+                    <h3 class="font-bold mb-3">😴 Tidur</h3>
+                    <input type="number" id="sleep-input" placeholder="Jam" class="mb-3" step="0.5">
+                    <button onclick="saveSleep()" class="w-full p-3 gradient-purple rounded-xl font-bold">💾 Simpan</button>
+                </div>
+                <div class="glass p-5 rounded-2xl">
+                    <h3 class="font-bold mb-3">⚖️ Berat</h3>
+                    <input type="number" id="weight-input" placeholder="kg" class="mb-3" step="0.1">
+                    <button onclick="saveWeight()" class="w-full p-3 gradient-orange rounded-xl font-bold">💾 Simpan</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- HISTORY TAB -->
+        <section id="history" class="hidden space-y-4">
+            <div class="glass p-5 rounded-2xl">
+                <h3 class="font-bold text-xl mb-4">📅 Riwayat Harian</h3>
+                <div id="history-list" class="space-y-3">
+                    <p class="text-gray-400 text-center py-8">Belum ada data</p>
+                </div>
+            </div>
+
+            <div class="glass p-5 rounded-2xl">
+                <h3 class="font-bold text-xl mb-4">📊 Statistik 7 Hari</h3>
+                <div class="space-y-4">
+                    <div>
+                        <p class="text-sm text-gray-400 mb-2">Rata-rata Langkah</p>
+                        <p id="avg-steps" class="text-2xl font-bold text-blue-400">0</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-400 mb-2">Rata-rata Air</p>
+                        <p id="avg-water" class="text-2xl font-bold text-cyan-400">0ml</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-400 mb-2">Total Workout</p>
+                        <p id="total-workouts" class="text-2xl font-bold text-purple-400">0</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SETTINGS TAB -->
+        <section id="settings" class="hidden space-y-4">
+            <div class="glass p-5 rounded-2xl">
+                <h3 class="font-bold text-xl mb-4 text-center">⚙️ Pengaturan</h3>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Target Langkah</label>
+                        <input type="number" id="setting-steps" value="10000">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Target Air (ml)</label>
+                        <input type="number" id="setting-water" value="2000">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Target Kalori</label>
+                        <input type="number" id="setting-calories" value="2000">
+                    </div>
+                    <button onclick="saveSettings()" class="w-full p-4 gradient rounded-xl font-bold">💾 Simpan</button>
+                    <button onclick="exportData()" class="w-full p-4 gradient-blue rounded-xl font-bold">📥 Export Data</button>
+                    <button onclick="resetAllData()" class="w-full p-4 bg-red-600 rounded-xl font-bold">🗑️ Reset Semua</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast -->
+    <div id="toast" class="glass px-6 py-4 rounded-2xl transform translate-y-32 opacity-0 flex items-center space-x-3">
+        <span id="toast-icon" class="text-2xl">✅</span>
+        <span id="toast-msg" class="font-semibold"></span>
+    </div>
+
+    <script>
+        var appData = {
+            today: new Date().toISOString().split('T')[0],
+            workout: false,
+            workoutLogs: [],
+            steps: 0,
+            water: 0,
+            sugar: 0,
+            calories: 0,
+            sleep: 0,
+            weight: 0,
+            bmi: null,
+            targets: { steps: 10000, water: 2000, calories: 2000 },
+            history: {},
+            profile: { height: 0, age: 25, gender: 'male' }
+        };
+
+        function loadData() {
+            var saved = localStorage.getItem('fitlifePro');
+            if (saved) {
+                var parsed = JSON.parse(saved);
+                var today = new Date().toISOString().split('T')[0];
+                
+                if (parsed.today !== today) {
+                    if (parsed.today) {
+                        appData.history[parsed.today] = {
+                            date: parsed.today,
+                            workout: parsed.workout,
+                            workoutLogs: parsed.workoutLogs || [],
+                            steps: parsed.steps || 0,
+                            water: parsed.water || 0,
+                            sugar: parsed.sugar || 0,
+                            calories: parsed.calories || 0,
+                            sleep: parsed.sleep || 0,
+                            weight: parsed.weight || 0
+                        };
+                    }
+                    parsed.today = today;
+                    parsed.workout = false;
+                    parsed.workoutLogs = [];
+                    parsed.steps = 0;
+                    parsed.water = 0;
+                    parsed.sugar = 0;
+                    parsed.calories = 0;
+                    parsed.sleep = 0;
+                    showToast('🌅 Hari baru!');
+                }
+                
+                for (var key in parsed) {
+                    if (appData.hasOwnProperty(key)) {
+                        appData[key] = parsed[key];
+                    }
+                }
+            }
+            updateDate();
+            updateUI();
+        }
+
+        function saveData() {
+            localStorage.setItem('fitlifePro', JSON.stringify(appData));
+            updateUI();
+        }
+
+        function updateDate() {
+            var options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            var dateStr = new Date().toLocaleDateString('id-ID', options);
+            document.getElementById('current-date').textContent = dateStr;
+        }
+
+        function updateUI() {
+            document.getElementById('dash-workout').textContent = appData.workout ? '✅' : '❌';
+            document.getElementById('dash-steps').textContent = appData.steps.toLocaleString();
+            document.getElementById('dash-water').textContent = appData.water + 'ml';
+            document.getElementById('dash-sugar').textContent = appData.sugar + 'g';
+            document.getElementById('dash-sleep').textContent = appData.sleep + 'h';
+            document.getElementById('dash-calories').textContent = appData.calories;
+
+            document.getElementById('steps-display').textContent = appData.steps.toLocaleString();
+            document.getElementById('water-display').textContent = appData.water;
+            document.getElementById('sugar-display').textContent = appData.sugar;
+            document.getElementById('calories-display').textContent = appData.calories;
+
+            var stepsPct = Math.min((appData.steps / appData.targets.steps) * 100, 100);
+            var waterPct = Math.min((appData.water / appData.targets.water) * 100, 100);
+            var sugarPct = Math.min((appData.sugar / 50) * 100, 100);
+            var caloriesPct = Math.min((appData.calories / appData.targets.calories) * 100, 100);
+
+            document.getElementById('steps-bar').style.width = stepsPct + '%';
+            document.getElementById('water-bar').style.width = waterPct + '%';
+            document.getElementById('sugar-bar').style.width = sugarPct + '%';
+            document.getElementById('calories-bar').style.width = caloriesPct + '%';
+
+            document.getElementById('progress-steps').style.width = stepsPct + '%';
+            document.getElementById('progress-water').style.width = waterPct + '%';
+            document.getElementById('progress-sugar').style.width = sugarPct + '%';
+
+            document.getElementById('progress-steps-text').textContent = Math.round(stepsPct) + '%';
+            document.getElementById('progress-water-text').textContent = Math.round(waterPct) + '%';
+            document.getElementById('progress-sugar-text').textContent = Math.round(sugarPct) + '%';
+
+            document.getElementById('target-steps-display').textContent = appData.targets.steps.toLocaleString();
+            document.getElementById('target-water-display').textContent = appData.targets.water;
+            document.getElementById('target-calories-display').textContent = appData.targets.calories;
+
+            if (appData.workout) {
+                document.getElementById('workout-checker').classList.add('hidden');
+                document.getElementById('workout-done').classList.remove('hidden');
+            } else {
+                document.getElementById('workout-checker').classList.remove('hidden');
+                document.getElementById('workout-done').classList.add('hidden');
+            }
+
+            renderTodayWorkouts();
+            generateAlerts();
+        }
+
+        function generateAlerts() {
+            var container = document.getElementById('alerts-container');
+            var alerts = [];
+            var hour = new Date().getHours();
+
+            if (appData.sleep > 0 && appData.sleep < 7) {
+                alerts.push({ icon: '😴', title: 'Tidur Kurang!', msg: 'Hanya ' + appData.sleep + ' jam. Ideal 7-8 jam.', color: 'bg-yellow-500/20 border-yellow-500/50' });
+            }
+            if (appData.sugar > 50) {
+                alerts.push({ icon: '🍬', title: 'Gula Berlebih!', msg: appData.sugar + 'g melebihi 50g!', color: 'bg-red-500/20 border-red-500/50' });
+            }
+            if (appData.water < appData.targets.water * 0.5 && hour >= 12) {
+                alerts.push({ icon: '💧', title: 'Kurang Air!', msg: 'Baru ' + appData.water + 'ml dari ' + appData.targets.water + 'ml', color: 'bg-cyan-500/20 border-cyan-500/50' });
+            }
+            if (appData.steps >= appData.targets.steps) {
+                alerts.push({ icon: '🎉', title: 'Target Langkah!', msg: 'Sudah ' + appData.steps.toLocaleString() + ' langkah!', color: 'bg-emerald-500/20 border-emerald-500/50' });
+            }
+
+            container.innerHTML = alerts.map(function(a) {
+                return '<div class="alert p-4 rounded-xl border ' + a.color + '">' +
+                    '<p class="font-bold">' + a.icon + ' ' + a.title + '</p>' +
+                    '<p class="text-sm">' + a.msg + '</p></div>';
+            }).join('');
+        }
+
+        function showTab(name) {
+            document.querySelectorAll('section').forEach(function(s) { s.classList.add('hidden'); });
+            document.getElementById(name).classList.remove('hidden');
+            
+            document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('tab-active'); });
+            document.getElementById('tab-' + name).classList.add('tab-active');
+
+            if (name === 'history') renderHistory();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function addSteps(n) { appData.steps += n; saveData(); showToast('👟 +' + n); }
+        function addWater(n) { appData.water += n; saveData(); showToast('💧 +' + n + 'ml'); }
+        function addSugar(n) { appData.sugar += n; saveData(); showToast('🍬 +' + n + 'g'); }
+        
+        function customAdd(type) {
+            var val = prompt('Jumlah:');
+            if (val && !isNaN(val)) {
+                if (type === 'steps') addSteps(parseInt(val));
+                if (type === 'water') addWater(parseInt(val));
+                if (type === 'sugar') addSugar(parseInt(val));
+            }
+        }
+
+        function toggleWorkout() {
+            appData.workout = !appData.workout;
+            saveData();
+            showToast(appData.workout ? '✅ Workout tercatat!' : '❌ Workout dibatalkan');
+        }
+
+        function addWorkoutLog() {
+            var name = document.getElementById('workout-name').value;
+            var duration = parseInt(document.getElementById('workout-duration').value) || 0;
+            var calories = parseInt(document.getElementById('workout-calories').value) || 0;
+            var intensity = document.getElementById('workout-intensity').value;
+            var type = document.getElementById('workout-type').value;
+
+            if (!name) { showToast('⚠️ Isi nama workout!', 'error'); return; }
+
+            appData.workoutLogs.push({ name: name, duration: duration, calories: calories, intensity: intensity, type: type, time: new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'}) });
+            appData.calories += calories;
+            
+            document.getElementById('workout-name').value = '';
+            document.getElementById('workout-duration').value = '';
+            document.getElementById('workout-calories').value = '';
+            
+            saveData();
+            showToast('✅ Workout ditambahkan!');
+        }
+
+        function renderTodayWorkouts() {
+            var container = document.getElementById('today-workouts');
+            if (appData.workoutLogs.length === 0) {
+                container.innerHTML = '<p class="text-gray-400 text-center py-4">Belum ada workout</p>';
+                return;
+            }
+
+            var emojis = { light: '🟢', medium: '🟡', hard: '🔴', extreme: '⚫' };
+            var typeEmojis = { cardio: '🏃', strength: '💪', flexibility: '🧘', sports: '⚽', mixed: '🔄' };
+
+            container.innerHTML = appData.workoutLogs.map(function(w, i) {
+                return '<div class="workout-card">' +
+                    '<div class="flex justify-between items-center mb-2">' +
+                    '<p class="font-bold">' + typeEmojis[w.type] + ' ' + w.name + '</p>' +
+                    '<button onclick="deleteWorkout(' + i + ')" class="text-red-400 text-sm">🗑️</button>' +
+                    '</div>' +
+                    '<p class="text-sm text-gray-400">' + w.duration + ' menit • ' + w.calories + ' kkal • ' + emojis[w.intensity] + ' • ' + w.time + '</p>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function deleteWorkout(index) {
+            appData.workoutLogs.splice(index, 1);
+            saveData();
+            showToast('🗑️ Workout dihapus');
+        }
+
+        function calculateBMI() {
+            var h = parseFloat(document.getElementById('bmi-height').value);
+            var w = parseFloat(document.getElementById('bmi-weight').value);
+            
+            if (!h || !w) { showToast('⚠️ Isi tinggi & berat!', 'error'); return; }
+            
+            var bmi = (w / ((h/100)**2)).toFixed(1);
+            var cat, status, advice, color;
+            
+            if (bmi < 18.5) { cat = 'Underweight'; status = 'Kekurangan'; advice = 'Tambah berat badan dengan makanan bergizi'; color = 'text-blue-400'; }
+            else if (bmi < 25) { cat = 'Normal'; status = 'Ideal'; advice = 'Pertahankan! Pola hidup sudah baik'; color = 'text-emerald-400'; }
+            else if (bmi < 30) { cat = 'Overweight'; status = 'Kelebihan'; advice = 'Diet seimbang dan olahraga teratur'; color = 'text-yellow-400'; }
+            else { cat = 'Obese'; status = 'Obesitas'; advice = 'Konsultasi dokter disarankan'; color = 'text-red-400'; }
+
+            var idealMin = (18.5 * (h/100)**2).toFixed(1);
+            var idealMax = (24.9 * (h/100)**2).toFixed(1);
+
+            appData.bmi = { value: bmi, category: cat };
+            appData.weight = w;
+            saveData();
+
+            document.getElementById('bmi-result').classList.remove('hidden');
+            document.getElementById('bmi-value').textContent = bmi;
+            document.getElementById('bmi-category').textContent = cat;
+            document.getElementById('bmi-category').className = 'text-lg font-bold ' + color;
+            document.getElementById('bmi-ideal').textContent = idealMin + '-' + idealMax + 'kg';
+            document.getElementById('bmi-status').textContent = status;
+            document.getElementById('bmi-advice').textContent = advice;
+
+            showToast('✅ BMI berhasil dihitung!');
+        }
+
+        function saveSleep() {
+            var s = parseFloat(document.getElementById('sleep-input').value);
+            if (s) { appData.sleep = s; saveData(); showToast('😴 Tidur: ' + s + ' jam'); }
+        }
+
+        function saveWeight() {
+            var w = parseFloat(document.getElementById('weight-input').value);
+            if (w) { appData.weight = w; saveData(); showToast('⚖️ Berat: ' + w + 'kg'); }
+        }
+
+        function renderHistory() {
+            var list = document.getElementById('history-list');
+            var dates = Object.keys(appData.history).sort().reverse();
+            
+            if (dates.length === 0) {
+                list.innerHTML = '<p class="text-gray-400 text-center py-8">Belum ada riwayat</p>';
+                return;
+            }
+
+            var html = '<div class="p-5 bg-gradient-to-r from-emerald-500/20 to-emerald-600/20 border border-emerald-500/50 rounded-xl mb-4">' +
+                '<p class="font-bold text-emerald-400 mb-3">📅 Hari Ini</p>' +
+                '<div class="grid grid-cols-2 gap-3 text-sm">' +
+                '<div class="bg-gray-800/50 p-3 rounded-lg"><p class="text-gray-400 text-xs">Workout</p><p class="font-bold">' + (appData.workout ? '✅' : '❌') + '</p></div>' +
+                '<div class="bg-gray-800/50 p-3 rounded-lg"><p class="text-gray-400 text-xs">Langkah</p><p class="font-bold text-blue-400">' + appData.steps.toLocaleString() + '</p></div>' +
+                '<div class="bg-gray-800/50 p-3 rounded-lg"><p class="text-gray-400 text-xs">Air</p><p class="font-bold text-cyan-400">' + appData.water + 'ml</p></div>' +
+                '<div class="bg-gray-800/50 p-3 rounded-lg"><p class="text-gray-400 text-xs">Gula</p><p class="font-bold text-red-400">' + appData.sugar + 'g</p></div>' +
+                '<div class="bg-gray-800/50 p-3 rounded-lg"><p class="text-gray-400 text-xs">Tidur</p><p class="font-bold text-purple-400">' + appData.sleep + 'h</p></div>' +
+                '<div class="bg-gray-800/50 p-3 rounded-lg"><p class="text-gray-400 text-xs">Kalori</p><p class="font-bold text-orange-400">' + appData.calories + '</p></div>' +
+                '</div></div>';
+
+            dates.slice(0, 30).forEach(function(date) {
+                var day = appData.history[date];
+                var dateObj = new Date(date);
+                var dateStr = dateObj.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' });
+                
+                html += '<div class="p-4 bg-gray-800/50 rounded-xl border border-gray-700">' +
+                    '<p class="font-bold text-gray-400 mb-2">' + dateStr + '</p>' +
+                    '<div class="grid grid-cols-3 gap-2 text-xs">' +
+                    '<p>🏋️ ' + (day.workout ? '✅' : '❌') + '</p>' +
+                    '<p>👟 ' + (day.steps||0).toLocaleString() + '</p>' +
+                    '<p>💧 ' + (day.water||0) + 'ml</p>' +
+                    '<p>🍬 ' + (day.sugar||0) + 'g</p>' +
+                    '<p>😴 ' + (day.sleep||0) + 'h</p>' +
+                    '<p>🔥 ' + (day.calories||0) + '</p>' +
+                    '</div></div>';
+            });
+
+            list.innerHTML = html;
+
+            var totalSteps = 0, totalWater = 0, totalWorkouts = 0, count = dates.length;
+            dates.forEach(function(d) {
+                totalSteps += appData.history[d].steps || 0;
+                totalWater += appData.history[d].water || 0;
+                if (appData.history[d].workout) totalWorkouts++;
+            });
+
+            document.getElementById('avg-steps').textContent = count > 0 ? Math.round(totalSteps / count).toLocaleString() : '0';
+            document.getElementById('avg-water').textContent = count > 0 ? Math.round(totalWater / count) + 'ml' : '0ml';
+            document.getElementById('total-workouts').textContent = totalWorkouts;
+        }
+
+        function saveSettings() {
+            appData.targets.steps = parseInt(document.getElementById('setting-steps').value) || 10000;
+            appData.targets.water = parseInt(document.getElementById('setting-water').value) || 2000;
+            appData.targets.calories = parseInt(document.getElementById('setting-calories').value) || 2000;
+            saveData();
+            showToast('⚙️ Pengaturan tersimpan');
+        }
+
+        function exportData() {
+            var blob = new Blob([JSON.stringify(appData, null, 2)], {type: 'application/json'});
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'fitlife-' + new Date().toISOString().split('T')[0] + '.json';
+            a.click();
+            showToast('📥 Data diexport');
+        }
+
+        function resetAllData() {
+            if (confirm('⚠️ Hapus semua data?')) {
+                localStorage.removeItem('fitlifePro');
+                location.reload();
+            }
+        }
+
+        function showToast(msg, type) {
+            var t = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-icon').textContent = type === 'error' ? '❌' : '✅';
+            t.classList.remove('translate-y-32', 'opacity-0');
+            setTimeout(function() { t.classList.add('translate-y-32', 'opacity-0'); }, 3000);
+        }
+
+        setInterval(function() {
+            var today = new Date().toISOString().split('T')[0];
+            if (appData.today !== today) loadData();
+        }, 60000);
+
+        setInterval(function() { saveData(); }, 30000);
+
+        // Load immediately
+        loadData();
+    </script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FitLife PRO Premium</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body { 
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%); 
+            color: white; 
+            min-height: 100vh;
+            overflow-x: hidden;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .glass { 
+            background: rgba(30, 41, 59, 0.85); 
+            backdrop-filter: blur(20px); 
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        .gradient { background: linear-gradient(135deg, #10B981 0%, #059669 100%); }
+        .gradient-blue { background: linear-gradient(135deg, #3B82F6, #2563EB); }
+        .gradient-cyan { background: linear-gradient(135deg, #06B6D4, #0891B2); }
+        .gradient-red { background: linear-gradient(135deg, #EF4444, #DC2626); }
+        .gradient-purple { background: linear-gradient(135deg, #8B5CF6, #7C3AED); }
+        .gradient-orange { background: linear-gradient(135deg, #F59E0B, #D97706); }
+
+        .hidden { display: none !important; }
+        
+        .tab-active { 
+            background: rgba(16, 185, 129, 0.25); 
+            border-bottom: 3px solid #10B981;
+            color: #10B981;
+        }
+
+        button { 
+            cursor: pointer; 
+            transition: all 0.2s;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button:active { transform: scale(0.95); }
+
+        input, select, textarea { 
+            background: rgba(15, 23, 42, 0.8); 
+            border: 1px solid rgba(255,255,255,0.2); 
+            color: white; 
+            border-radius: 12px; 
+            padding: 12px 16px;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        input:focus, select:focus, textarea:focus { 
+            outline: none; 
+            border-color: #10B981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+        }
+
+        .progress-bar { transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        .alert { animation: slideIn 0.3s ease-out; }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .stat-card { transition: all 0.3s; }
+        .stat-card:active { transform: scale(0.95); }
+
+        .floating { animation: floating 3s ease-in-out infinite; }
+        @keyframes floating {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .workout-card {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        #toast { 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        /* Fix scrolling */
+        main {
+            padding-bottom: 120px;
+            overflow-y: auto;
+            min-height: calc(100vh - 200px);
+        }
+
+        section {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="glass m-4 mt-4 p-4 flex justify-between items-center sticky top-0 z-50">
+        <div class="flex items-center space-x-3">
+            <div class="w-12 h-12 gradient rounded-2xl flex items-center justify-center text-2xl floating">💪</div>
+            <div>
+                <h1 class="text-2xl font-bold text-emerald-400">FitLife PRO</h1>
+                <p class="text-xs text-gray-400" id="current-date">Loading...</p>
+            </div>
+        </div>
+        <button onclick="showTab('settings')" class="w-12 h-12 gradient-purple rounded-2xl flex items-center justify-center text-xl">⚙️</button>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="glass mx-4 mb-4 p-2 sticky top-[88px] z-40">
+        <div class="flex space-x-2 overflow-x-auto">
+            <button id="tab-dashboard" class="tab-btn tab-active flex-1 px-4 py-3 rounded-xl font-semibold text-sm whitespace-nowrap" onclick="showTab('dashboard')">📊 Dashboard</button>
+            <button id="tab-workout" class="tab-btn flex-1 px-4 py-3 rounded-xl font-semibold text-sm whitespace-nowrap" onclick="showTab('workout')">🏋️ Workout</button>
+            <button id="tab-nutrition" class="tab-btn flex-1 px-4 py-3 rounded-xl font-semibold text-sm whitespace-nowrap" onclick="showTab('nutrition')">🍎 Nutrisi</button>
+            <button id="tab-health" class="tab-btn flex-1 px-4 py-3 rounded-xl font-semibold text-sm whitespace-nowrap" onclick="showTab('health')">❤️ Health</button>
+            <button id="tab-history" class="tab-btn flex-1 px-4 py-3 rounded-xl font-semibold text-sm whitespace-nowrap" onclick="showTab('history')">📅 History</button>
+        </div>
+    </nav>
+
+    <!-- Main Content - SCROLLABLE -->
+    <main class="px-4 space-y-4">
+        
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="space-y-4">
+            <!-- Smart Alerts -->
+            <div id="alerts-container" class="space-y-2"></div>
+
+            <!-- Daily Stats -->
+            <div class="grid grid-cols-2 gap-3">
+                <div class="glass p-5 text-center stat-card rounded-2xl" onclick="showTab('workout')">
+                    <div class="text-4xl mb-2">🏋️</div>
+                    <p id="dash-workout" class="text-2xl font-bold text-purple-400">0</p>
+                    <p class="text-xs text-gray-400 mt-1">Workout</p>
+                </div>
+                <div class="glass p-5 text-center stat-card rounded-2xl" onclick="showTab('nutrition')">
+                    <div class="text-4xl mb-2">👟</div>
+                    <p id="dash-steps" class="text-2xl font-bold text-blue-400">0</p>
+                    <p class="text-xs text-gray-400 mt-1">Langkah</p>
+                </div>
+                <div class="glass p-5 text-center stat-card rounded-2xl" onclick="showTab('nutrition')">
+                    <div class="text-4xl mb-2">💧</div>
+                    <p id="dash-water" class="text-2xl font-bold text-cyan-400">0ml</p>
+                    <p class="text-xs text-gray-400 mt-1">Air</p>
+                </div>
+                <div class="glass p-5 text-center stat-card rounded-2xl" onclick="showTab('nutrition')">
+                    <div class="text-4xl mb-2">🍬</div>
+                    <p id="dash-sugar" class="text-2xl font-bold text-red-400">0g</p>
+                    <p class="text-xs text-gray-400 mt-1">Gula</p>
+                </div>
+                <div class="glass p-5 text-center stat-card rounded-2xl" onclick="showTab('health')">
+                    <div class="text-4xl mb-2">😴</div>
+                    <p id="dash-sleep" class="text-2xl font-bold text-purple-400">0h</p>
+                    <p class="text-xs text-gray-400 mt-1">Tidur</p>
+                </div>
+                <div class="glass p-5 text-center stat-card rounded-2xl" onclick="showTab('nutrition')">
+                    <div class="text-4xl mb-2">🔥</div>
+                    <p id="dash-calories" class="text-2xl font-bold text-orange-400">0</p>
+                    <p class="text-xs text-gray-400 mt-1">Kalori</p>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="glass p-5 rounded-2xl">
+                <h3 class="font-bold mb-4 text-lg">⚡ Aksi Cepat</h3>
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="addSteps(1000)" class="p-4 gradient-blue rounded-xl font-bold text-lg">👟 +1000</button>
+                    <button onclick="addWater(250)" class="p-4 gradient-cyan rounded-xl font-bold text-lg">💧 +250ml</button>
+                    <button onclick="addSugar(5)" class="p-4 gradient-red rounded-xl font-bold text-lg">🍬 +5g</button>
+                    <button onclick="showTab('workout')" class="p-4 gradient-purple rounded-xl font-bold text-lg">🏋️ Workout</button>
+                </div>
+            </div>
+
+            <!-- Progress -->
+            <div class="glass p-5 rounded-2xl">
+                <h3 class="font-bold mb-4 text-lg">📊 Progress Hari Ini</h3>
+                <div class="space-y-4">
+                    <div>
+                        <div class="flex justify-between text-sm mb-1">
+                            <span>Langkah</span>
+                            <span id="progress-steps-text">0%</span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-3">
+                            <div id="progress-steps" class="gradient-blue h-3 rounded-full progress-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-sm mb-1">
+                            <span>Air Minum</span>
+                            <span id="progress-water-text">0%</span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-3">
+                            <div id="progress-water" class="gradient-cyan h-3 rounded-full progress-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-sm mb-1">
+                            <span>Gula (Max)</span>
+                            <span id="progress-sugar-text">0%</span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-3">
+                            <div id="progress-sugar" class="gradient-red h-3 rounded-full progress-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- WORKOUT TAB -->
+        <section id="workout" class="hidden space-y-4">
+            <div class="glass p-5 rounded-2xl">
+                <h3 class="font-bold text-xl mb-4">🏋️ Workout Hari Ini</h3>
+                <div id="workout-checker" class="text-center py-6">
+                    <div class="text-6xl mb-4">❌</div>
+                    <p class="text-gray-400 mb-4">Belum workout hari ini</p>
+                    <button onclick="toggleWorkout()" class="w-full p-4 gradient rounded-xl font-bold text-lg">
+                        ✅ Saya Sudah Workout!
+                    </button>
+                </div>
+                <div id="workout-done" class="hidden text-center py-6">
+                    <div class="text-6xl mb-4">✅</div>
+                    <p class="text-emerald-400 font-bold text-lg mb-4">Workout Selesai!</p>
+                    <button onclick="toggleWorkout()" class="w-full p-4 bg-gray-700 rounded-xl font-bold">
+                        ❌ Batal
+                    </button>
+                </div>
+            </div>
+
+            <div class="glass p-5 rounded-2xl">
+                <h3 class="font-bold text-xl mb-4">📝 Log Workout</h3>
+                <div class="space-y-3">
+                    <input type="text" id="workout-name" placeholder="Nama Workout (contoh: Push Day)">
+                    <div class="grid grid-cols-2 gap-3">
+                        <input type="number" id="workout-duration" placeholder="Durasi (menit)">
+                        <input type="number" id="workout-calories" placeholder="Kalori terbakar">
+                    </div>
+                    <select id="workout-intensity">
+                        <option value="light">🟢 Ringan</option>
+                        <option value="medium" selected>🟡 Sedang</option>
+                        <option value="hard">🔴 Intens</option>
+                        <option value="extreme">⚫ Extreme</option>
+                    </select>
+                    <select id="workout-type">
+                        <option value="cardio">🏃 Cardio</option>
+                        <option value="strength">💪 Strength</option>
+                        <option value="flexibility">🧘 Flexibility</option>
+                        <option value="sports">⚽ Sports</option>
+                        <option value="mixed">🔄 Mixed</option>
+                    </select>
+                    <button onclick="addWorkoutLog()" class="w-full p-4 gradient-purple rounded-xl font-bold">
+                        ➕ Tambah Workout
+                    </button>
+                </div>
+            </div>
+
+            <div class="glass p-5 rounded-2xl">
+                <h3 class="font-bold text-xl mb-4">📜 Workout Hari Ini</h3>
+                <div id="today-workouts">
+                    <p class="text-gray-400 text-center py-4">Belum ada workout</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- NUTRITION TAB -->
+        <section id="nutrition" class="hidden space-y-4">
+            <div class="glass p-5 rounded-2xl">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="font-bold text-xl">👟 Langkah</h3>
+                    <span class="text-sm text-gray-400">Target: <span id="target-steps-display">10000</span></span>
+                </div>
+                <p class="text-4xl font-bold text-center text-blue-400 mb-3"><span id="steps-display">0</span></p>
+                <div class="w-full bg-gray-700 rounded-full h-4 mb-4">
+                    <div id="steps-bar" class="gradient-blue h-4 rounded-full progress-bar" style="width: 0%"></div>
+                </div>
+                <div class="grid grid-cols-4 gap-2">
+                    <button onclick="addSteps(500)" class="p-3 gradient-blue rounded-xl font-bold text-sm">+500</button>
+                    <button onclick="addSteps(1000)" class="p-3 gradient-blue rounded-xl font-bold text-sm">+1k</button>
+                    <button onclick="addSteps(2500)" class="p-3 gradient-blue rounded-xl font-bold text-sm">+2.5k</button>
+                    <button onclick="customAdd('steps')" class="p-3 bg-gray-700 rounded-xl font-bold text-sm">Custom</button>
+                </div>
+            </div>
+
+            <div class="glass p-5 rounded-2xl">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="font-bold text-xl">💧 Air</h3>
+                    <span class="text-sm text-gray-400">Target: <span id="target-water-display">2000</span>ml</span>
+                </div>
+                <p class="text-4xl font-bold text-center text-cyan-400 mb-3"><span id="water-display">0</span>ml</p>
+                <div class="w-full bg-gray-700 rounded-full h-4 mb-4">
+                    <div id="water-bar" class="gradient-cyan h-4 rounded-full progress-bar" style="width: 0%"></div>
+                </div>
+                <div class="grid grid-cols-4 gap-2">
+                    <button onclick="addWater(250)" class="p-3 gradient-cyan rounded-xl font-bold text-sm">250ml</button>
+                    <button onclick="addWater(500)" class="p-3 gradient-cyan rounded-xl font-bold text-sm">500ml</button>
+                    <button onclick="addWater(750)" class="p-3 gradient-cyan rounded-xl font-bold text-sm">750ml</button>
+                    <button onclick="customAdd('water')" class="p-3 bg-gray-700 rounded-xl font-bold text-sm">Custom</button>
+                </div>
+            </div>
+
+            <div class="glass p-5 rounded-2xl">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="font-bold text-xl">🍬 Gula</h3>
+                    <span class="text-sm text-gray-400">Max: 50g</span>
+                </div>
+                <p class="text-4xl font-bold text-center text-red-400 mb-3"><span id="sugar-display">0</span>g</p>
+                <div class="w-full bg-gray-700 rounded-full h-4 mb-4">
+                    <div id="sugar-bar" class="gradient-red h-4 rounded-full progress-bar" style="width: 0%"></div>
+                </div>
+                <div class="grid grid-cols-4 gap-2">
+                    <button onclick="addSugar(5)" class="p-3 gradient-red rounded-xl font-bold text-sm">+5g</button>
+                    <button onclick="addSugar(10)" class="p-3 gradient-red rounded-xl font-bold text-sm">+10g</button>
+                    <button onclick="addSugar(15)" class="p-3 gradient-red rounded-xl font-bold text-sm">+15g</button>
+                    <button onclick="customAdd('sugar')" class="p-3 bg-gray-700 rounded-xl font-bold text-sm">Custom</button>
+                </div>
+            </div>
+
+            <div class="glass p-5 rounded-2xl">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="font-bold text-xl">🔥 Kalori</h3>
+                    <span class="text-sm text-gray-400">Target: <span id="target-calories-display">2000</span></span>
+                </div>
+                <p class="text-4xl font-bold text-center text-orange-400 mb-3"><span id="calories-display">0</span></p>
+                <div class="w-full bg-gray-700 rounded-full h-4 mb-4">
+                    <div id="calories-bar" class="gradient-orange h-4 rounded-full progress-bar" style="width: 0%"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- HEALTH TAB -->
+        <section id="health" class="hidden space-y-4">
+            <div class="glass p-5 rounded-2xl">
+                <h3 class="font-bold text-xl mb-4">🧮 BMI Calculator</h3>
+                <div class="space-y-3">
+                    <input type="number" id="bmi-height" placeholder="Tinggi (cm)">
+                    <input type="number" id="bmi-weight" placeholder="Berat (kg)">
+                    <input type="number" id="bmi-age" placeholder="Usia">
+                    <select id="bmi-gender">
+                        <option value="male">👨 Laki-laki</option>
+                        <option value="female">👩 Perempuan</option>
+                    </select>
+                    <button onclick="calculateBMI()" class="w-full p-4 gradient rounded-xl font-bold">🧮 Hitung BMI</button>
+                </div>
+                
+                <div id="bmi-result" class="hidden mt-4 space-y-3">
+                    <div class="text-center p-5 bg-gray-800 rounded-xl">
+                        <p class="text-gray-400 mb-2">BMI Anda</p>
+                        <p id="bmi-value" class="text-5xl font-bold text-purple-400 mb-2">0</p>
+                        <p id="bmi-category" class="text-lg font-bold text-emerald-400">-</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="p-3 bg-gray-800 rounded-xl">
+                            <p class="text-sm text-gray-400 mb-1">Berat Ideal</p>
+                            <p id="bmi-ideal" class="text-lg font-bold text-blue-400">-</p>
+                        </div>
+                        <div class="p-3 bg-gray-800 rounded-xl">
+                            <p class="text-sm text-gray-400 mb-1">Status</p>
+                            <p id="bmi-status" class="text-lg font-bold">-</p>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-xl">
+                        <p class="text-sm text-yellow-400" id="bmi-advice">-</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="glass p-5 rounded-2xl">
+                    <h3 class="font-bold mb-3">😴 Tidur</h3>
+                    <input type="number" id="sleep-input" placeholder="Jam" class="mb-3" step="0.5">
+                    <button onclick="saveSleep()" class="w-full p-3 gradient-purple rounded-xl font-bold">💾 Simpan</button>
+                </div>
+                <div class="glass p-5 rounded-2xl">
+                    <h3 class="font-bold mb-3">⚖️ Berat</h3>
+                    <input type="number" id="weight-input" placeholder="kg" class="mb-3" step="0.1">
+                    <button onclick="saveWeight()" class="w-full p-3 gradient-orange rounded-xl font-bold">💾 Simpan</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- HISTORY TAB -->
+        <section id="history" class="hidden space-y-4">
+            <div class="glass p-5 rounded-2xl">
+                <h3 class="font-bold text-xl mb-4">📅 Riwayat Harian</h3>
+                <div id="history-list" class="space-y-3">
+                    <p class="text-gray-400 text-center py-8">Belum ada data</p>
+                </div>
+            </div>
+
+            <div class="glass p-5 rounded-2xl">
+                <h3 class="font-bold text-xl mb-4">📊 Statistik 7 Hari</h3>
+                <div class="space-y-4">
+                    <div>
+                        <p class="text-sm text-gray-400 mb-2">Rata-rata Langkah</p>
+                        <p id="avg-steps" class="text-2xl font-bold text-blue-400">0</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-400 mb-2">Rata-rata Air</p>
+                        <p id="avg-water" class="text-2xl font-bold text-cyan-400">0ml</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-400 mb-2">Total Workout</p>
+                        <p id="total-workouts" class="text-2xl font-bold text-purple-400">0</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SETTINGS TAB -->
+        <section id="settings" class="hidden space-y-4">
+            <div class="glass p-5 rounded-2xl">
+                <h3 class="font-bold text-xl mb-4 text-center">⚙️ Pengaturan</h3>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Target Langkah</label>
+                        <input type="number" id="setting-steps" value="10000">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Target Air (ml)</label>
+                        <input type="number" id="setting-water" value="2000">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Target Kalori</label>
+                        <input type="number" id="setting-calories" value="2000">
+                    </div>
+                    <button onclick="saveSettings()" class="w-full p-4 gradient rounded-xl font-bold">💾 Simpan</button>
+                    <button onclick="exportData()" class="w-full p-4 gradient-blue rounded-xl font-bold">📥 Export Data</button>
+                    <button onclick="resetAllData()" class="w-full p-4 bg-red-600 rounded-xl font-bold">🗑️ Reset Semua</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast -->
+    <div id="toast" class="glass px-6 py-4 rounded-2xl transform translate-y-32 opacity-0 flex items-center space-x-3">
+        <span id="toast-icon" class="text-2xl">✅</span>
+        <span id="toast-msg" class="font-semibold"></span>
+    </div>
+
+    <script>
+        var appData = {
+            today: new Date().toISOString().split('T')[0],
+            workout: false,
+            workoutLogs: [],
+            steps: 0,
+            water: 0,
+            sugar: 0,
+            calories: 0,
+            sleep: 0,
+            weight: 0,
+            bmi: null,
+            targets: { steps: 10000, water: 2000, calories: 2000 },
+            history: {},
+            profile: { height: 0, age: 25, gender: 'male' }
+        };
+
+        function loadData() {
+            var saved = localStorage.getItem('fitlifePro');
+            if (saved) {
+                var parsed = JSON.parse(saved);
+                var today = new Date().toISOString().split('T')[0];
+                
+                if (parsed.today !== today) {
+                    if (parsed.today) {
+                        appData.history[parsed.today] = {
+                            date: parsed.today,
+                            workout: parsed.workout,
+                            workoutLogs: parsed.workoutLogs || [],
+                            steps: parsed.steps || 0,
+                            water: parsed.water || 0,
+                            sugar: parsed.sugar || 0,
+                            calories: parsed.calories || 0,
+                            sleep: parsed.sleep || 0,
+                            weight: parsed.weight || 0
+                        };
+                    }
+                    parsed.today = today;
+                    parsed.workout = false;
+                    parsed.workoutLogs = [];
+                    parsed.steps = 0;
+                    parsed.water = 0;
+                    parsed.sugar = 0;
+                    parsed.calories = 0;
+                    parsed.sleep = 0;
+                    showToast('🌅 Hari baru!');
+                }
+                
+                for (var key in parsed) {
+                    if (appData.hasOwnProperty(key)) {
+                        appData[key] = parsed[key];
+                    }
+                }
+            }
+            updateDate();
+            updateUI();
+        }
+
+        function saveData() {
+            localStorage.setItem('fitlifePro', JSON.stringify(appData));
+            updateUI();
+        }
+
+        function updateDate() {
+            var options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            var dateStr = new Date().toLocaleDateString('id-ID', options);
+            document.getElementById('current-date').textContent = dateStr;
+        }
+
+        function updateUI() {
+            document.getElementById('dash-workout').textContent = appData.workout ? '✅' : '❌';
+            document.getElementById('dash-steps').textContent = appData.steps.toLocaleString();
+            document.getElementById('dash-water').textContent = appData.water + 'ml';
+            document.getElementById('dash-sugar').textContent = appData.sugar + 'g';
+            document.getElementById('dash-sleep').textContent = appData.sleep + 'h';
+            document.getElementById('dash-calories').textContent = appData.calories;
+
+            document.getElementById('steps-display').textContent = appData.steps.toLocaleString();
+            document.getElementById('water-display').textContent = appData.water;
+            document.getElementById('sugar-display').textContent = appData.sugar;
+            document.getElementById('calories-display').textContent = appData.calories;
+
+            var stepsPct = Math.min((appData.steps / appData.targets.steps) * 100, 100);
+            var waterPct = Math.min((appData.water / appData.targets.water) * 100, 100);
+            var sugarPct = Math.min((appData.sugar / 50) * 100, 100);
+            var caloriesPct = Math.min((appData.calories / appData.targets.calories) * 100, 100);
+
+            document.getElementById('steps-bar').style.width = stepsPct + '%';
+            document.getElementById('water-bar').style.width = waterPct + '%';
+            document.getElementById('sugar-bar').style.width = sugarPct + '%';
+            document.getElementById('calories-bar').style.width = caloriesPct + '%';
+
+            document.getElementById('progress-steps').style.width = stepsPct + '%';
+            document.getElementById('progress-water').style.width = waterPct + '%';
+            document.getElementById('progress-sugar').style.width = sugarPct + '%';
+
+            document.getElementById('progress-steps-text').textContent = Math.round(stepsPct) + '%';
+            document.getElementById('progress-water-text').textContent = Math.round(waterPct) + '%';
+            document.getElementById('progress-sugar-text').textContent = Math.round(sugarPct) + '%';
+
+            document.getElementById('target-steps-display').textContent = appData.targets.steps.toLocaleString();
+            document.getElementById('target-water-display').textContent = appData.targets.water;
+            document.getElementById('target-calories-display').textContent = appData.targets.calories;
+
+            if (appData.workout) {
+                document.getElementById('workout-checker').classList.add('hidden');
+                document.getElementById('workout-done').classList.remove('hidden');
+            } else {
+                document.getElementById('workout-checker').classList.remove('hidden');
+                document.getElementById('workout-done').classList.add('hidden');
+            }
+
+            renderTodayWorkouts();
+            generateAlerts();
+        }
+
+        function generateAlerts() {
+            var container = document.getElementById('alerts-container');
+            var alerts = [];
+            var hour = new Date().getHours();
+
+            if (appData.sleep > 0 && appData.sleep < 7) {
+                alerts.push({ icon: '😴', title: 'Tidur Kurang!', msg: 'Hanya ' + appData.sleep + ' jam. Ideal 7-8 jam.', color: 'bg-yellow-500/20 border-yellow-500/50' });
+            }
+            if (appData.sugar > 50) {
+                alerts.push({ icon: '🍬', title: 'Gula Berlebih!', msg: appData.sugar + 'g melebihi 50g!', color: 'bg-red-500/20 border-red-500/50' });
+            }
+            if (appData.water < appData.targets.water * 0.5 && hour >= 12) {
+                alerts.push({ icon: '💧', title: 'Kurang Air!', msg: 'Baru ' + appData.water + 'ml dari ' + appData.targets.water + 'ml', color: 'bg-cyan-500/20 border-cyan-500/50' });
+            }
+            if (appData.steps >= appData.targets.steps) {
+                alerts.push({ icon: '🎉', title: 'Target Langkah!', msg: 'Sudah ' + appData.steps.toLocaleString() + ' langkah!', color: 'bg-emerald-500/20 border-emerald-500/50' });
+            }
+
+            container.innerHTML = alerts.map(function(a) {
+                return '<div class="alert p-4 rounded-xl border ' + a.color + '">' +
+                    '<p class="font-bold">' + a.icon + ' ' + a.title + '</p>' +
+                    '<p class="text-sm">' + a.msg + '</p></div>';
+            }).join('');
+        }
+
+        function showTab(name) {
+            document.querySelectorAll('section').forEach(function(s) { s.classList.add('hidden'); });
+            document.getElementById(name).classList.remove('hidden');
+            
+            document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('tab-active'); });
+            document.getElementById('tab-' + name).classList.add('tab-active');
+
+            if (name === 'history') renderHistory();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function addSteps(n) { appData.steps += n; saveData(); showToast('👟 +' + n); }
+        function addWater(n) { appData.water += n; saveData(); showToast('💧 +' + n + 'ml'); }
+        function addSugar(n) { appData.sugar += n; saveData(); showToast('🍬 +' + n + 'g'); }
+        
+        function customAdd(type) {
+            var val = prompt('Jumlah:');
+            if (val && !isNaN(val)) {
+                if (type === 'steps') addSteps(parseInt(val));
+                if (type === 'water') addWater(parseInt(val));
+                if (type === 'sugar') addSugar(parseInt(val));
+            }
+        }
+
+        function toggleWorkout() {
+            appData.workout = !appData.workout;
+            saveData();
+            showToast(appData.workout ? '✅ Workout tercatat!' : '❌ Workout dibatalkan');
+        }
+
+        function addWorkoutLog() {
+            var name = document.getElementById('workout-name').value;
+            var duration = parseInt(document.getElementById('workout-duration').value) || 0;
+            var calories = parseInt(document.getElementById('workout-calories').value) || 0;
+            var intensity = document.getElementById('workout-intensity').value;
+            var type = document.getElementById('workout-type').value;
+
+            if (!name) { showToast('⚠️ Isi nama workout!', 'error'); return; }
+
+            appData.workoutLogs.push({ name: name, duration: duration, calories: calories, intensity: intensity, type: type, time: new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'}) });
+            appData.calories += calories;
+            
+            document.getElementById('workout-name').value = '';
+            document.getElementById('workout-duration').value = '';
+            document.getElementById('workout-calories').value = '';
+            
+            saveData();
+            showToast('✅ Workout ditambahkan!');
+        }
+
+        function renderTodayWorkouts() {
+            var container = document.getElementById('today-workouts');
+            if (appData.workoutLogs.length === 0) {
+                container.innerHTML = '<p class="text-gray-400 text-center py-4">Belum ada workout</p>';
+                return;
+            }
+
+            var emojis = { light: '🟢', medium: '🟡', hard: '🔴', extreme: '⚫' };
+            var typeEmojis = { cardio: '🏃', strength: '💪', flexibility: '🧘', sports: '⚽', mixed: '🔄' };
+
+            container.innerHTML = appData.workoutLogs.map(function(w, i) {
+                return '<div class="workout-card">' +
+                    '<div class="flex justify-between items-center mb-2">' +
+                    '<p class="font-bold">' + typeEmojis[w.type] + ' ' + w.name + '</p>' +
+                    '<button onclick="deleteWorkout(' + i + ')" class="text-red-400 text-sm">🗑️</button>' +
+                    '</div>' +
+                    '<p class="text-sm text-gray-400">' + w.duration + ' menit • ' + w.calories + ' kkal • ' + emojis[w.intensity] + ' • ' + w.time + '</p>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function deleteWorkout(index) {
+            appData.workoutLogs.splice(index, 1);
+            saveData();
+            showToast('🗑️ Workout dihapus');
+        }
+
+        function calculateBMI() {
+            var h = parseFloat(document.getElementById('bmi-height').value);
+            var w = parseFloat(document.getElementById('bmi-weight').value);
+            
+            if (!h || !w) { showToast('⚠️ Isi tinggi & berat!', 'error'); return; }
+            
+            var bmi = (w / ((h/100)**2)).toFixed(1);
+            var cat, status, advice, color;
+            
+            if (bmi < 18.5) { cat = 'Underweight'; status = 'Kekurangan'; advice = 'Tambah berat badan dengan makanan bergizi'; color = 'text-blue-400'; }
+            else if (bmi < 25) { cat = 'Normal'; status = 'Ideal'; advice = 'Pertahankan! Pola hidup sudah baik'; color = 'text-emerald-400'; }
+            else if (bmi < 30) { cat = 'Overweight'; status = 'Kelebihan'; advice = 'Diet seimbang dan olahraga teratur'; color = 'text-yellow-400'; }
+            else { cat = 'Obese'; status = 'Obesitas'; advice = 'Konsultasi dokter disarankan'; color = 'text-red-400'; }
+
+            var idealMin = (18.5 * (h/100)**2).toFixed(1);
+            var idealMax = (24.9 * (h/100)**2).toFixed(1);
+
+            appData.bmi = { value: bmi, category: cat };
+            appData.weight = w;
+            saveData();
+
+            document.getElementById('bmi-result').classList.remove('hidden');
+            document.getElementById('bmi-value').textContent = bmi;
+            document.getElementById('bmi-category').textContent = cat;
+            document.getElementById('bmi-category').className = 'text-lg font-bold ' + color;
+            document.getElementById('bmi-ideal').textContent = idealMin + '-' + idealMax + 'kg';
+            document.getElementById('bmi-status').textContent = status;
+            document.getElementById('bmi-advice').textContent = advice;
+
+            showToast('✅ BMI berhasil dihitung!');
+        }
+
+        function saveSleep() {
+            var s = parseFloat(document.getElementById('sleep-input').value);
+            if (s) { appData.sleep = s; saveData(); showToast('😴 Tidur: ' + s + ' jam'); }
+        }
+
+        function saveWeight() {
+            var w = parseFloat(document.getElementById('weight-input').value);
+            if (w) { appData.weight = w; saveData(); showToast('⚖️ Berat: ' + w + 'kg'); }
+        }
+
+        function renderHistory() {
+            var list = document.getElementById('history-list');
+            var dates = Object.keys(appData.history).sort().reverse();
+            
+            if (dates.length === 0) {
+                list.innerHTML = '<p class="text-gray-400 text-center py-8">Belum ada riwayat</p>';
+                return;
+            }
+
+            var html = '<div class="p-5 bg-gradient-to-r from-emerald-500/20 to-emerald-600/20 border border-emerald-500/50 rounded-xl mb-4">' +
+                '<p class="font-bold text-emerald-400 mb-3">📅 Hari Ini</p>' +
+                '<div class="grid grid-cols-2 gap-3 text-sm">' +
+                '<div class="bg-gray-800/50 p-3 rounded-lg"><p class="text-gray-400 text-xs">Workout</p><p class="font-bold">' + (appData.workout ? '✅' : '❌') + '</p></div>' +
+                '<div class="bg-gray-800/50 p-3 rounded-lg"><p class="text-gray-400 text-xs">Langkah</p><p class="font-bold text-blue-400">' + appData.steps.toLocaleString() + '</p></div>' +
+                '<div class="bg-gray-800/50 p-3 rounded-lg"><p class="text-gray-400 text-xs">Air</p><p class="font-bold text-cyan-400">' + appData.water + 'ml</p></div>' +
+                '<div class="bg-gray-800/50 p-3 rounded-lg"><p class="text-gray-400 text-xs">Gula</p><p class="font-bold text-red-400">' + appData.sugar + 'g</p></div>' +
+                '<div class="bg-gray-800/50 p-3 rounded-lg"><p class="text-gray-400 text-xs">Tidur</p><p class="font-bold text-purple-400">' + appData.sleep + 'h</p></div>' +
+                '<div class="bg-gray-800/50 p-3 rounded-lg"><p class="text-gray-400 text-xs">Kalori</p><p class="font-bold text-orange-400">' + appData.calories + '</p></div>' +
+                '</div></div>';
+
+            dates.slice(0, 30).forEach(function(date) {
+                var day = appData.history[date];
+                var dateObj = new Date(date);
+                var dateStr = dateObj.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' });
+                
+                html += '<div class="p-4 bg-gray-800/50 rounded-xl border border-gray-700">' +
+                    '<p class="font-bold text-gray-400 mb-2">' + dateStr + '</p>' +
+                    '<div class="grid grid-cols-3 gap-2 text-xs">' +
+                    '<p>🏋️ ' + (day.workout ? '✅' : '❌') + '</p>' +
+                    '<p>👟 ' + (day.steps||0).toLocaleString() + '</p>' +
+                    '<p>💧 ' + (day.water||0) + 'ml</p>' +
+                    '<p>🍬 ' + (day.sugar||0) + 'g</p>' +
+                    '<p>😴 ' + (day.sleep||0) + 'h</p>' +
+                    '<p>🔥 ' + (day.calories||0) + '</p>' +
+                    '</div></div>';
+            });
+
+            list.innerHTML = html;
+
+            var totalSteps = 0, totalWater = 0, totalWorkouts = 0, count = dates.length;
+            dates.forEach(function(d) {
+                totalSteps += appData.history[d].steps || 0;
+                totalWater += appData.history[d].water || 0;
+                if (appData.history[d].workout) totalWorkouts++;
+            });
+
+            document.getElementById('avg-steps').textContent = count > 0 ? Math.round(totalSteps / count).toLocaleString() : '0';
+            document.getElementById('avg-water').textContent = count > 0 ? Math.round(totalWater / count) + 'ml' : '0ml';
+            document.getElementById('total-workouts').textContent = totalWorkouts;
+        }
+
+        function saveSettings() {
+            appData.targets.steps = parseInt(document.getElementById('setting-steps').value) || 10000;
+            appData.targets.water = parseInt(document.getElementById('setting-water').value) || 2000;
+            appData.targets.calories = parseInt(document.getElementById('setting-calories').value) || 2000;
+            saveData();
+            showToast('⚙️ Pengaturan tersimpan');
+        }
+
+        function exportData() {
+            var blob = new Blob([JSON.stringify(appData, null, 2)], {type: 'application/json'});
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'fitlife-' + new Date().toISOString().split('T')[0] + '.json';
+            a.click();
+            showToast('📥 Data diexport');
+        }
+
+        function resetAllData() {
+            if (confirm('⚠️ Hapus semua data?')) {
+                localStorage.removeItem('fitlifePro');
+                location.reload();
+            }
+        }
+
+        function showToast(msg, type) {
+            var t = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-icon').textContent = type === 'error' ? '❌' : '✅';
+            t.classList.remove('translate-y-32', 'opacity-0');
+            setTimeout(function() { t.classList.add('translate-y-32', 'opacity-0'); }, 3000);
+        }
+
+        setInterval(function() {
+            var today = new Date().toISOString().split('T')[0];
+            if (appData.today !== today) loadData();
+        }, 60000);
+
+        setInterval(function() { saveData(); }, 30000);
+
+        // Load immediately
+        loadData();
+    </script>
+</body>
+</html>
+
